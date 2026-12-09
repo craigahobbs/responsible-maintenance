@@ -1,0 +1,51 @@
+# Licensed under the MIT License
+# https://github.com/craigahobbs/responsible-maintenance/blob/main/LICENSE
+
+include <barescriptParser.bare>
+include <markdownParser.bare>
+include <unittest.bare>
+include <unittestMock.bare>
+include '../posters.bare'
+
+
+# Execute a Markdown file's markdown-script code blocks and return the mock call log. A code block may only include
+# "posters.bare" (included above) and call functions - any other statement fails the test.
+async function testMarkdownScriptsRun(url):
+    markdown = markdownParse(systemFetch(url))
+    unittestMockAll()
+    for part in objectGet(markdown, 'parts'):
+        codeBlock = objectGet(part, 'codeBlock')
+        if codeBlock != null && objectGet(codeBlock, 'language') == 'markdown-script':
+            script = barescriptParseScript(objectGet(codeBlock, 'lines'))
+            for statement in objectGet(script, 'statements'):
+                exprStatement = objectGet(statement, 'expr')
+                if exprStatement != null && !objectHas(exprStatement, 'name'):
+                    barescriptEvaluateExpression(objectGet(exprStatement, 'expr'))
+                else:
+                    unittestDeepEqual(objectGet(objectGet(statement, 'include'), 'includes'), [{'url': 'posters.bare'}])
+                endif
+            endfor
+        endif
+    endfor
+    return unittestMockEnd()
+endfunction
+
+
+async function testMarkdownScriptsReadme():
+    unittestMockAll()
+    postersIndex()
+    expected = unittestMockEnd()
+
+    unittestDeepEqual(testMarkdownScriptsRun('../README.md'), expected)
+endfunction
+unittestRunTest('testMarkdownScriptsReadme')
+
+
+async function testMarkdownScriptsPosters():
+    unittestMockAll()
+    postersMain()
+    expected = unittestMockEnd()
+
+    unittestDeepEqual(testMarkdownScriptsRun('../posters.md'), expected)
+endfunction
+unittestRunTest('testMarkdownScriptsPosters')

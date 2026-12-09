@@ -1,0 +1,21 @@
+# Licensed under the MIT License
+# https://github.com/craigahobbs/responsible-maintenance/blob/main/LICENSE
+
+include <unittest.bare>
+
+
+# Start coverage
+unittestCoverageStart()
+
+# Test includes
+include 'testPosters.bare'
+include 'testMarkdownScripts.bare'
+
+# Stop coverage
+unittestCoverageStop()
+
+# Test report
+return unittestReport({ \
+    'coverageExclude': ['runTests.bare'], \
+    'coverageMin': 100 \
+})

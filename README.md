@@ -1,0 +1,197 @@
+# Responsible Maintenance
+
+**Responsible Maintenance** is a set of software development project aspirations which, when adhered to in their limit,
+minimize your software maintenance costs, maximize your software quality, and maximize your development productivity.
+
+There are four aspirations:
+
+1. [100% unit test coverage](#100-unit-test-coverage)
+2. [Minimize dependencies](#minimize-dependencies)
+3. [Pedantic static analysis](#pedantic-static-analysis)
+4. [Delete unused code](#delete-unused-code)
+
+They are *aspirations* because you never finish them. Each is a limit your project approaches, one commit at a time.
+The closer you get, the less time you spend fixing things that broke on their own, and the more time you spend building
+things that matter.
+
+
+## Links
+
+- [Responsible Maintenance AI skill (SKILL.md)](SKILL.md)
+- [Responsible Maintenance posters](#url=posters.md)
+- [Source code](https://github.com/craigahobbs/responsible-maintenance)
+
+
+## The Aspirations
+
+
+### 100% Unit Test Coverage
+
+**All code in the project is tested - 100% unit test coverage. Use branch coverage, if possible.**
+
+Don't test merely to reach a coverage number. Test to cover *all important and reasonably possible cases* - the happy
+path, the edge cases, the error paths, and the inputs that broke you last time. Coverage is the floor, not the goal: it
+proves every line ran, not that every line is right.
+
+*All* code means all code, including build-time code - code generators, build scripts, and release tooling. Untested
+build code fails at the worst time: when you need to ship.
+
+In practice:
+
+- Fail the build when coverage drops below 100%. A coverage drop is a failing build, not a warning.
+- Every change ships with the tests that cover it. New code without new tests is unfinished.
+- Don't exclude code from coverage to make the number. Test it, or delete it.
+- Keep tests fast and deterministic, so they are run on every change.
+
+Why: Tests are how you change code without fear. With 100% coverage, a refactor, a dependency upgrade, or a new
+language version is a routine change that the test suite verifies in seconds - not a risk that a person must reason
+about for hours.
+
+
+### Minimize Dependencies
+
+**Minimize runtime and development dependencies.** Zero runtime dependencies is preferred. Development dependencies
+should be as close to zero as reasonably possible.
+
+Every dependency you add should:
+
+- **Provide something non-trivial and important to your project** - something you can't inexpensively implement
+  yourself.
+- **Be Responsibly Maintained itself** - a project that fully adheres to Responsible Maintenance.
+
+Why: A dependency can break you - at runtime, and in development. A new release changes behavior, a transitive
+dependency is compromised, a build plugin stops working with the new language version, or the project is abandoned.
+Each of these costs you time that you didn't plan to spend, fixing code you didn't write. The way to avoid that wasted
+effort is to avoid dependencies.
+
+In practice:
+
+- Prefer your language's standard library - including its built-in test runner and coverage tools.
+- Before adding a dependency, estimate what it would cost to write the part you actually need. Often it's an afternoon.
+- Remove dependencies you no longer need, or no longer need enough.
+
+
+### Pedantic Static Analysis
+
+**Perform pedantic static analysis of all code.**
+
+Static analysis catches errors that tests don't - the misspelled variable on the error path, the unreachable branch,
+the shadowed name, the type mismatch, the resource that's never closed. Turn the analyzer's settings up, not down, and
+analyze *all* code: application code, test code, and build code.
+
+In practice:
+
+- Run the linter (and type checker, if your language has one) as part of the same command that runs the tests.
+- Treat warnings as errors. A warning that's allowed to persist teaches everyone to ignore warnings.
+- When you must suppress a warning, suppress it on the one line, with a comment saying why.
+
+
+### Delete Unused Code
+
+**Delete all unused code.**
+
+Unused code isn't free. At some point it breaks as part of an unrelated change, and the effort to fix it is wasted
+effort. It also must be read, understood, tested, and analyzed - all for nothing.
+
+In practice:
+
+- Delete unused functions, parameters, options, files, and features - not just dead branches.
+- Don't comment code out. Delete it. Your version control system remembers it.
+- Don't write code "just in case." Write it when it's needed, with its tests.
+- Delete the tests for deleted code, too.
+
+
+## Why It Works
+
+The four aspirations reinforce each other:
+
+- **100% coverage makes deletion safe.** When every line is tested, you know when code is unused, and you can delete it
+  confidently.
+- **Fewer dependencies make 100% coverage achievable.** You can test all of your own code. You can't test all of
+  someone else's.
+- **Static analysis and tests cover each other's blind spots.** Tests check behavior. Static analysis checks everything
+  else - including the code your tests don't reach as you'd expect.
+- **Less code makes everything cheaper.** Every line deleted is a line that doesn't need tests, analysis, or fixing.
+
+The result is a project where a change is quick to make, quick to verify, and unlikely to break anything - better
+software, sooner, for less effort.
+
+
+## Adopting Responsible Maintenance
+
+**New projects:** Start at the limit. On day one, set up the test runner with a 100% coverage requirement, a pedantic
+linter that fails the build, and a single command that runs both (for example, `make commit`). It's far easier to stay
+at the limit than to get there later.
+
+**Existing projects:** Ratchet. Measure where you are today, fail the build if any change makes things worse, and raise
+the bar with each change - more coverage, one fewer dependency, one more lint rule enabled, one more unused module
+deleted. Eventually, you reach the limit.
+
+
+## Responsible Maintenance and AI
+
+AI coding agents are excellent at writing thorough and complete unit tests. Work that once made 100% coverage seem
+expensive - enumerating cases, building fixtures, mocking I/O - is now fast and inexpensive. AI agents are also good at
+implementing small, focused functionality yourself instead of adding a dependency, at fixing static analysis warnings,
+and at finding and deleting unused code. In short, AI makes Responsible Maintenance cheaper than ever to practice.
+
+But left to their defaults, AI agents tend to add dependencies freely, write tests only for the happy path, and leave
+unused code behind. The [Responsible Maintenance skill (SKILL.md)](SKILL.md) instructs AI agents to prioritize
+Responsible Maintenance in project creation and ongoing development.
+
+
+### Using the Skill
+
+The skill's URL is:
+
+~~~
+https://craigahobbs.github.io/responsible-maintenance/SKILL.md
+~~~
+
+**Claude Code** - Install the skill for all of your projects:
+
+~~~ sh
+mkdir -p ~/.claude/skills/responsible-maintenance
+curl -fsS -o ~/.claude/skills/responsible-maintenance/SKILL.md \
+    https://craigahobbs.github.io/responsible-maintenance/SKILL.md
+~~~
+
+To install it for a single project instead, use the project's `.claude/skills/responsible-maintenance/` directory.
+
+**Other AI agents** - Add the following to your project's agent instructions file - `AGENTS.md` (OpenAI Codex and many
+other agents), `GEMINI.md` (Gemini CLI), `.github/copilot-instructions.md` (GitHub Copilot), or a rule in
+`.cursor/rules/` (Cursor):
+
+~~~ markdown
+## Responsible Maintenance
+
+This project follows Responsible Maintenance: 100% unit test coverage, minimal dependencies, pedantic static analysis,
+and no unused code. Before writing or changing code, read and follow the Responsible Maintenance skill at
+https://craigahobbs.github.io/responsible-maintenance/SKILL.md. If you can't fetch it, apply those four aspirations
+directly.
+~~~
+
+For agents that can't fetch URLs, paste the contents of [SKILL.md](SKILL.md) into the instructions file instead.
+
+**Any AI chat** - Start the conversation with: "Follow Responsible Maintenance
+(https://craigahobbs.github.io/responsible-maintenance/SKILL.md) for all code you write."
+
+
+## Posters
+
+Remind your team - and yourself. Click a poster to open its printable page, then print it from your browser (US Letter,
+portrait). Each poster's QR code links back here.
+
+~~~ markdown-script
+include 'posters.bare'
+
+postersIndex()
+~~~
+
+
+## This Site
+
+This site follows its own advice. It is a [MarkdownUp](https://craigahobbs.github.io/markdown-up/) application with
+no build step. Its posters are written in [BareScript](https://craigahobbs.github.io/bare-script/) with 100% unit test
+coverage - including the BareScript code blocks in this document - and every script is statically analyzed. It has one
+development dependency, [bare-script](https://pypi.org/project/bare-script/), for its tests and static analysis.

@@ -1,0 +1,185 @@
+# Licensed under the MIT License
+# https://github.com/craigahobbs/responsible-maintenance/blob/main/LICENSE
+
+include <args.bare>
+include <qrcode.bare>
+
+
+# The Responsible Maintenance site URL - the posters' QR code
+postersURL = 'https://craigahobbs.github.io/responsible-maintenance/'
+postersQRCodeMatrix = qrcodeMatrix(postersURL, 'medium')
+
+
+# The posters page's URL arguments
+postersArguments = argsValidate([ \
+    {'name': 'poster', 'explicit': true} \
+])
+
+
+# The posters
+postersData = [ \
+    { \
+        'name': 'betterSoftwareNow', \
+        'title': 'Better Software Now', \
+        'color': '#0969da', \
+        'headline': ['BETTER', 'SOFTWARE', 'NOW'], \
+        'headlineSize': 120, \
+        'body': [ \
+            '1. 100% unit test coverage', \
+            '2. Minimize dependencies', \
+            '3. Pedantic static analysis', \
+            '4. Delete unused code' \
+        ] \
+    }, \
+    { \
+        'name': 'testEveryCase', \
+        'title': 'Test Every Case', \
+        'color': '#1a7f37', \
+        'headline': ['TEST', 'EVERY', 'CASE'], \
+        'headlineSize': 170, \
+        'body': [ \
+            '100% unit test coverage - of every', \
+            'important case, not just every line.', \
+            'Build code, too.' \
+        ] \
+    }, \
+    { \
+        'name': 'dependOnNothing', \
+        'title': 'Depend on Nothing', \
+        'color': '#8250df', \
+        'headline': ['DEPEND', 'ON', 'NOTHING'], \
+        'headlineSize': 150, \
+        'body': [ \
+            'Every dependency can break you.', \
+            'Zero runtime dependencies, and as', \
+            'few development dependencies as', \
+            'you reasonably can.' \
+        ] \
+    }, \
+    { \
+        'name': 'lintEveryLine', \
+        'title': 'Lint Every Line', \
+        'color': '#9a6700', \
+        'headline': ['LINT', 'EVERY', 'LINE'], \
+        'headlineSize': 170, \
+        'body': [ \
+            'Pedantic static analysis catches', \
+            'the errors that tests miss.' \
+        ] \
+    }, \
+    { \
+        'name': 'deleteUnusedCode', \
+        'title': 'Delete Unused Code', \
+        'color': '#cf222e', \
+        'headline': ['DELETE', 'UNUSED', 'CODE'], \
+        'headlineSize': 160, \
+        'body': [ \
+            'Unused code still breaks.', \
+            'Delete it, and never fix it again.' \
+        ] \
+    } \
+]
+
+
+# The poster SVG styles
+postersStylePoster = 'display: block; width: 100%; max-width: 8.5in; height: auto; max-height: calc(100vh - 3em);'
+postersStyleThumbnail = 'display: block; width: 10em; height: auto; border: 1px solid #d0d7de;'
+
+
+# The posters page's main entry point
+function postersMain():
+    args = argsParse(postersArguments)
+    name = objectGet(args, 'poster')
+
+    # Render the poster, if requested
+    for poster in postersData:
+        if objectGet(poster, 'name') == name:
+            documentSetTitle(objectGet(poster, 'title'))
+            elementModelRender(postersElements(poster, postersStylePoster))
+            return
+        endif
+    endfor
+
+    # Otherwise, render the posters index
+    documentSetTitle('Responsible Maintenance Posters')
+    markdownPrint('# Responsible Maintenance Posters', '', '[Responsible Maintenance](#url=README.md)', '')
+    postersIndex()
+endfunction
+
+
+# Render the posters index - each poster's thumbnail links to its printable poster page
+function postersIndex():
+    links = []
+    for poster in postersData:
+        url = argsURL(postersArguments, {'poster': objectGet(poster, 'name')}, true, null, 'posters.md')
+        arrayPush(links, {'html': 'a', 'attr': {'href': url}, 'elem': postersElements(poster, postersStyleThumbnail)})
+    endfor
+    elementModelRender({'html': 'p', 'attr': {'style': 'display: flex; flex-wrap: wrap; gap: 1em;'}, 'elem': links})
+endfunction
+
+
+# Create a poster's US Letter-proportioned SVG element model
+function postersElements(poster, style):
+    color = objectGet(poster, 'color')
+    headlineSize = objectGet(poster, 'headlineSize')
+
+    # The top color band
+    elems = [ \
+        {'svg': 'rect', 'attr': {'x': 0, 'y': 0, 'width': 850, 'height': 1100, 'fill': 'white'}}, \
+        {'svg': 'rect', 'attr': {'x': 0, 'y': 0, 'width': 850, 'height': 30, 'fill': color}} \
+    ]
+
+    # The headline
+    y = 80
+    for line in objectGet(poster, 'headline'):
+        y = y + 0.9 * headlineSize
+        arrayPush(elems, postersText(line, y, headlineSize, color, true))
+    endfor
+
+    # The headline underline
+    y = y + 50
+    arrayPush(elems, {'svg': 'rect', 'attr': {'x': 70, 'y': y, 'width': 160, 'height': 12, 'fill': '#1f2328'}})
+
+    # The body text
+    y = y + 50
+    for line in objectGet(poster, 'body'):
+        y = y + 52
+        arrayPush(elems, postersText(line, y, 38, '#1f2328', false))
+    endfor
+
+    # The footer - the Responsible Maintenance name, URL, and QR code
+    qrcode = qrcodeElements(postersQRCodeMatrix, 190)
+    objectSet(objectGet(qrcode, 'attr'), 'x', 600)
+    objectSet(objectGet(qrcode, 'attr'), 'y', 870)
+    arrayPush(elems, \
+        {'svg': 'rect', 'attr': {'x': 70, 'y': 870, 'width': 520, 'height': 3, 'fill': '#d0d7de'}}, \
+        postersText('RESPONSIBLE', 960, 44, '#1f2328', true), \
+        postersText('MAINTENANCE', 1010, 44, '#1f2328', true), \
+        postersText(stringSlice(postersURL, 8, stringLength(postersURL) - 1), 1045, 18, '#59636e', false), \
+        qrcode, \
+        {'svg': 'rect', 'attr': {'x': 0, 'y': 1070, 'width': 850, 'height': 30, 'fill': color}} \
+    )
+
+    return { \
+        'svg': 'svg', \
+        'attr': {'viewBox': '0 0 850 1100', 'style': style, 'role': 'img', 'aria-label': objectGet(poster, 'title')}, \
+        'elem': elems \
+    }
+endfunction
+
+
+# Create a left-aligned poster text element model
+function postersText(text, y, size, color, bold):
+    return { \
+        'svg': 'text', \
+        'attr': { \
+            'x': 70, \
+            'y': y, \
+            'fill': color, \
+            'font-family': 'Arial, Helvetica, sans-serif', \
+            'font-size': size, \
+            'font-weight': if(bold, 'bold', 'normal') \
+        }, \
+        'elem': {'text': text} \
+    }
+endfunction

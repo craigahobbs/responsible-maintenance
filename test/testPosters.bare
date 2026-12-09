@@ -1,0 +1,152 @@
+# Licensed under the MIT License
+# https://github.com/craigahobbs/responsible-maintenance/blob/main/LICENSE
+
+include <qrcode.bare>
+include <unittest.bare>
+include <unittestMock.bare>
+include '../posters.bare'
+
+
+# A small test poster
+testPostersPoster = { \
+    'name': 'testPoster', \
+    'title': 'Test Poster', \
+    'color': '#123456', \
+    'headline': ['ONE', 'TWO'], \
+    'headlineSize': 100, \
+    'body': ['Body text'] \
+}
+
+
+# The test poster's expected SVG element model
+function testPostersPosterElements(style):
+    qrcode = qrcodeElements(postersQRCodeMatrix, 190)
+    objectSet(objectGet(qrcode, 'attr'), 'x', 600)
+    objectSet(objectGet(qrcode, 'attr'), 'y', 870)
+    return { \
+        'svg': 'svg', \
+        'attr': {'viewBox': '0 0 850 1100', 'style': style, 'role': 'img', 'aria-label': 'Test Poster'}, \
+        'elem': [ \
+            {'svg': 'rect', 'attr': {'x': 0, 'y': 0, 'width': 850, 'height': 1100, 'fill': 'white'}}, \
+            {'svg': 'rect', 'attr': {'x': 0, 'y': 0, 'width': 850, 'height': 30, 'fill': '#123456'}}, \
+            postersText('ONE', 170, 100, '#123456', true), \
+            postersText('TWO', 260, 100, '#123456', true), \
+            {'svg': 'rect', 'attr': {'x': 70, 'y': 310, 'width': 160, 'height': 12, 'fill': '#1f2328'}}, \
+            postersText('Body text', 412, 38, '#1f2328', false), \
+            {'svg': 'rect', 'attr': {'x': 70, 'y': 870, 'width': 520, 'height': 3, 'fill': '#d0d7de'}}, \
+            postersText('RESPONSIBLE', 960, 44, '#1f2328', true), \
+            postersText('MAINTENANCE', 1010, 44, '#1f2328', true), \
+            postersText('craigahobbs.github.io/responsible-maintenance', 1045, 18, '#59636e', false), \
+            qrcode, \
+            {'svg': 'rect', 'attr': {'x': 0, 'y': 1070, 'width': 850, 'height': 30, 'fill': '#123456'}} \
+        ] \
+    }
+endfunction
+
+
+# The expected posters index call log
+function testPostersIndexCalls():
+    links = []
+    for poster in postersData:
+        name = objectGet(poster, 'name')
+        arrayPush(links, { \
+            'html': 'a', \
+            'attr': {'href': "#url=posters.md&var.vPoster='" + name + "'"}, \
+            'elem': postersElements(poster, postersStyleThumbnail) \
+        })
+    endfor
+    return [ \
+        ['elementModelRender', [ \
+            {'html': 'p', 'attr': {'style': 'display: flex; flex-wrap: wrap; gap: 1em;'}, 'elem': links} \
+        ]] \
+    ]
+endfunction
+
+
+function testPostersData():
+    names = []
+    for poster in postersData:
+        arrayPush(names, objectGet(poster, 'name'))
+    endfor
+    unittestDeepEqual(names, ['betterSoftwareNow', 'testEveryCase', 'dependOnNothing', 'lintEveryLine', 'deleteUnusedCode'])
+
+    # The QR code encodes the site URL
+    unittestEqual(postersURL, 'https://craigahobbs.github.io/responsible-maintenance/')
+    unittestDeepEqual(postersQRCodeMatrix, qrcodeMatrix(postersURL, 'medium'))
+endfunction
+unittestRunTest('testPostersData')
+
+
+function testPostersMain():
+    unittestMockAll()
+    postersMain()
+    unittestDeepEqual(unittestMockEnd(), arrayExtend( \
+        [ \
+            ['documentSetTitle', ['Responsible Maintenance Posters']], \
+            ['markdownPrint', ['# Responsible Maintenance Posters', '', '[Responsible Maintenance](#url=README.md)', '']] \
+        ], \
+        testPostersIndexCalls() \
+    ))
+endfunction
+unittestRunTest('testPostersMain')
+
+
+function testPostersMain_poster():
+    systemGlobalSet('vPoster', 'deleteUnusedCode')
+    unittestMockAll()
+    postersMain()
+    unittestDeepEqual(unittestMockEnd(), [ \
+        ['documentSetTitle', ['Delete Unused Code']], \
+        ['elementModelRender', [postersElements(arrayGet(postersData, 4), postersStylePoster)]] \
+    ])
+    systemGlobalSet('vPoster', null)
+endfunction
+unittestRunTest('testPostersMain_poster')
+
+
+function testPostersMain_unknown():
+    systemGlobalSet('vPoster', 'unknownPoster')
+    unittestMockAll()
+    postersMain()
+    unittestDeepEqual(unittestMockEnd(), arrayExtend( \
+        [ \
+            ['documentSetTitle', ['Responsible Maintenance Posters']], \
+            ['markdownPrint', ['# Responsible Maintenance Posters', '', '[Responsible Maintenance](#url=README.md)', '']] \
+        ], \
+        testPostersIndexCalls() \
+    ))
+    systemGlobalSet('vPoster', null)
+endfunction
+unittestRunTest('testPostersMain_unknown')
+
+
+function testPostersIndex():
+    unittestMockAll()
+    postersIndex()
+    unittestDeepEqual(unittestMockEnd(), testPostersIndexCalls())
+endfunction
+unittestRunTest('testPostersIndex')
+
+
+function testPostersElements():
+    unittestDeepEqual(postersElements(testPostersPoster, 'width: 1px;'), testPostersPosterElements('width: 1px;'))
+endfunction
+unittestRunTest('testPostersElements')
+
+
+function testPostersText():
+    unittestDeepEqual(postersText('Hello', 100, 38, '#000000', false), { \
+        'svg': 'text', \
+        'attr': { \
+            'x': 70, \
+            'y': 100, \
+            'fill': '#000000', \
+            'font-family': 'Arial, Helvetica, sans-serif', \
+            'font-size': 38, \
+            'font-weight': 'normal' \
+        }, \
+        'elem': {'text': 'Hello'} \
+    })
+    unittestEqual(objectGet(objectGet(postersText('Hello', 100, 38, '#000000', true), 'attr'), 'font-weight'), 'bold')
+endfunction
+unittestRunTest('testPostersText')
