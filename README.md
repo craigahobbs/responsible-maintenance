@@ -1,12 +1,14 @@
 # Responsible Maintenance
 
+[![Responsible Maintenance](badge.svg)](https://craigahobbs.github.io/responsible-maintenance/)
+
 **Responsible Maintenance** is a set of software development project aspirations which, when adhered to in their limit,
 minimize your software maintenance costs, maximize your software quality, and maximize your development productivity.
 
 There are four aspirations:
 
 1. [100% unit test coverage](#100-unit-test-coverage)
-2. [Minimize dependencies](#minimize-dependencies)
+2. [Minimize total dependencies](#minimize-total-dependencies)
 3. [Pedantic static analysis](#pedantic-static-analysis)
 4. [Delete unused code](#delete-unused-code)
 
@@ -19,6 +21,10 @@ things that matter.
 
 - [Responsible Maintenance AI skill (SKILL.md)](SKILL.md)
 - [Responsible Maintenance posters](#url=posters.md)
+- [Responsible Maintenance badge](#badge)
+- [python-build](https://github.com/craigahobbs/python-build#readme) and
+  [javascript-build](https://github.com/craigahobbs/javascript-build#readme) - build systems that are
+  [Responsible by default](#responsible-by-default)
 - [Source code](https://github.com/craigahobbs/responsible-maintenance)
 
 
@@ -48,16 +54,26 @@ language version is a routine change that the test suite verifies in seconds - n
 about for hours.
 
 
-### Minimize Dependencies
+### Minimize Total Dependencies
 
-**Minimize runtime and development dependencies.** Zero runtime dependencies is preferred. Development dependencies
-should be as close to zero as reasonably possible.
+**Minimize total runtime and development dependencies.** Zero runtime dependencies is preferred. Development
+dependencies should be as close to zero as reasonably possible.
+
+*Total* dependencies means every package your project installs - your direct dependencies and all of their dependencies,
+to the bottom of the tree. A sub-dependency carries most of the same risks as a direct dependency - it can break, be
+compromised, or be abandoned just the same - and you didn't choose it. A project with one direct dependency that
+installs fifty packages has fifty dependencies.
 
 Every dependency you add should:
 
 - **Provide something non-trivial and important to your project** - something you can't inexpensively implement
   yourself.
-- **Be Responsibly Maintained itself** - a project that fully adheres to Responsible Maintenance.
+- **Be Responsibly Maintained itself** - a project that fully adheres to Responsible Maintenance, including minimizing
+  its own total dependencies.
+
+**Use the latest version of every dependency you keep.** The latest version is the supported version - the one that
+receives security and bug fixes. Staying behind doesn't avoid the cost of upgrading - it defers it, compounds it, and
+leaves you exposed in the meantime.
 
 Why: A dependency can break you - at runtime, and in development. A new release changes behavior, a transitive
 dependency is compromised, a build plugin stops working with the new language version, or the project is abandoned.
@@ -68,7 +84,10 @@ In practice:
 
 - Prefer your language's standard library - including its built-in test runner and coverage tools.
 - Before adding a dependency, estimate what it would cost to write the part you actually need. Often it's an afternoon.
+- Before adding a dependency, count what it installs - not just what you asked for.
 - Remove dependencies you no longer need, or no longer need enough.
+- Upgrade promptly and routinely. With 100% test coverage, a dependency upgrade is a small change that the tests
+  verify - and the fewer dependencies you have, the less often you make it.
 
 
 ### Pedantic Static Analysis
@@ -109,12 +128,38 @@ The four aspirations reinforce each other:
   confidently.
 - **Fewer dependencies make 100% coverage achievable.** You can test all of your own code. You can't test all of
   someone else's.
+- **100% coverage makes the latest version affordable.** When the tests verify every line that touches a dependency,
+  upgrading it is routine.
 - **Static analysis and tests cover each other's blind spots.** Tests check behavior. Static analysis checks everything
   else - including the code your tests don't reach as you'd expect.
 - **Less code makes everything cheaper.** Every line deleted is a line that doesn't need tests, analysis, or fixing.
 
 The result is a project where a change is quick to make, quick to verify, and unlikely to break anything - better
 software, sooner, for less effort.
+
+
+## Change With Confidence
+
+A Responsibly Maintained project is *validatable*: one command - the tests at 100% coverage, plus pedantic static
+analysis - tells you in seconds whether a change broke anything. That is what lets you change working code with
+confidence - and working code needs changing. Two kinds of change, in particular, are part of maintaining a project
+responsibly, and without validation both are too risky to make routinely:
+
+- **Optimization.** Performance matters to the people who use your software, so it matters to you. In a
+  *profile-guided optimization loop*, you profile a real workload, change the one thing the profile points at, confirm
+  that the output is identical, measure the change against the original, and keep it only if it is a measured win -
+  then repeat, until the profile is flat.
+- **Simplification.** Code accumulates - special cases, duplication, and the leftovers of the last three features. In
+  a *simplification loop*, you review whole files for code that can be deleted, merged, or said more plainly, and apply
+  what you find in small batches, validating each one. Its aim is to reduce and clarify the code - the same aim as the
+  aspirations themselves, since less code, and clearer code, costs less to maintain.
+
+After any meaningful change, run both - optimize, then simplify - and alternate them until neither finds anything
+worth keeping. Optimize first: optimization adds code and special cases, and simplification then tidies what remains
+without undoing the wins. Keep the two apart: an optimization must not change what the program outputs, and a
+simplification must not change what it outputs or how fast. A change in behavior is neither.
+
+The [Responsible Maintenance skill](SKILL.md) defines both loops, step by step.
 
 
 ## Adopting Responsible Maintenance
@@ -128,6 +173,24 @@ the bar with each change - more coverage, one fewer dependency, one more lint ru
 deleted. Eventually, you reach the limit.
 
 
+## Responsible by Default
+
+It is easiest to start at the limit when your build system starts there. These are Responsible by default - a new
+project fails its build below 100% unit test coverage and on any static analysis warning, from its first commit - and
+each has a Creator that generates a new project from your specification:
+
+- [python-build](https://github.com/craigahobbs/python-build#readme) - a build system for Python packages. Create a
+  project with [the python-build Creator](https://craigahobbs.github.io/python-build/creator/).
+- [javascript-build](https://github.com/craigahobbs/javascript-build#readme) - a build system for JavaScript packages.
+  Create a project with [the javascript-build Creator](https://craigahobbs.github.io/javascript-build/creator/).
+- [BareScript](https://craigahobbs.github.io/bare-script/) - a scripting language with unit testing, coverage, and
+  static analysis built in. Create an application with
+  [the BareScript Creator](https://craigahobbs.github.io/bare-script/creator/).
+
+Each also has its own AI skill, which says how the aspirations, the optimization and simplification loops, and the
+work of preparing a release are carried out in that language.
+
+
 ## Responsible Maintenance and AI
 
 AI coding agents are excellent at writing thorough and complete unit tests. Work that once made 100% coverage seem
@@ -137,7 +200,8 @@ and at finding and deleting unused code. In short, AI makes Responsible Maintena
 
 But left to their defaults, AI agents tend to add dependencies freely, write tests only for the happy path, and leave
 unused code behind. The [Responsible Maintenance skill (SKILL.md)](SKILL.md) instructs AI agents to prioritize
-Responsible Maintenance in project creation and ongoing development.
+Responsible Maintenance in project creation and ongoing development - and, after any meaningful change, to run the
+[optimization and simplification loops](#change-with-confidence).
 
 
 ### Using the Skill
@@ -165,8 +229,8 @@ other agents), `GEMINI.md` (Gemini CLI), `.github/copilot-instructions.md` (GitH
 ~~~ markdown
 ## Responsible Maintenance
 
-This project follows Responsible Maintenance: 100% unit test coverage, minimal dependencies, pedantic static analysis,
-and no unused code. Before writing or changing code, read and follow the Responsible Maintenance skill at
+This project follows Responsible Maintenance: 100% unit test coverage, minimal total dependencies, pedantic static
+analysis, and no unused code. Before writing or changing code, read and follow the Responsible Maintenance skill at
 https://craigahobbs.github.io/responsible-maintenance/SKILL.md. If you can't fetch it, apply those four aspirations
 directly.
 ~~~
@@ -175,6 +239,21 @@ For agents that can't fetch URLs, paste the contents of [SKILL.md](SKILL.md) int
 
 **Any AI chat** - Start the conversation with: "Follow Responsible Maintenance
 (https://craigahobbs.github.io/responsible-maintenance/SKILL.md) for all code you write."
+
+
+## Badge
+
+Is your project Responsibly Maintained? Say so. Add the badge to your project's README:
+
+[![Responsible Maintenance](badge.svg)](https://craigahobbs.github.io/responsible-maintenance/)
+
+~~~ markdown
+[![Responsible Maintenance](https://craigahobbs.github.io/responsible-maintenance/badge.svg)](https://craigahobbs.github.io/responsible-maintenance/)
+~~~
+
+The badge is a claim, so keep it true. Display it when your project's build fails below 100% unit test coverage and
+fails on any static analysis warning, your total dependencies are minimal and current, and you delete unused code as
+you find it. Remove it if that stops being so.
 
 
 ## Posters

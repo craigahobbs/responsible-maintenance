@@ -26,7 +26,7 @@ postersData = [ \
         'headlineSize': 120, \
         'body': [ \
             '1. 100% unit test coverage', \
-            '2. Minimize dependencies', \
+            '2. Minimize total dependencies', \
             '3. Pedantic static analysis', \
             '4. Delete unused code' \
         ] \

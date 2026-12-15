@@ -7,7 +7,10 @@ Notes for coding agents working in this repository.
 The Responsible Maintenance website, published with GitHub Pages from the `main` branch. `index.html` is a
 MarkdownUp stub that renders `README.md` - the Responsible Maintenance text. `SKILL.md` is the AI agent skill that the
 README tells readers to install; it is served as a raw file (`.nojekyll`). Keep `README.md` and `SKILL.md` consistent
-when changing either.
+when changing either. `badge.svg` is the Responsible Maintenance badge that other projects' READMEs embed by its
+published URL - don't rename or move it. `logo.svg` is the logo - the badge's "R" - and the site's icon; the two are one
+design (the badge is a shields.io-style "maintenance | responsible" in the brand's teal, `#12807a`; the logo is a white
+"R" on that teal), so change them together.
 
 This project follows Responsible Maintenance itself - follow `SKILL.md`.
 

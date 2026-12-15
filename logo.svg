@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="Responsible Maintenance">
+    <title>Responsible Maintenance</title>
+    <linearGradient id="sheen" x2="0" y2="100%">
+        <stop offset="0" stop-color="#bbb" stop-opacity=".1"/>
+        <stop offset="1" stop-opacity=".1"/>
+    </linearGradient>
+    <rect width="128" height="128" rx="20" fill="#12807a"/>
+    <rect width="128" height="128" rx="20" fill="url(#sheen)"/>
+    <g opacity=".3">
+        <path d="M40,114L40,31.5 77.5,31.5 90,44 90,56.5 77.5,69 40,69" fill="none" stroke="#010101" stroke-width="15" stroke-miterlimit="6"/>
+        <path d="M60,69L79.5,69 97.5,114 78,114Z" fill="#010101"/>
+    </g>
+    <path d="M40,109L40,26.5 77.5,26.5 90,39 90,51.5 77.5,64 40,64" fill="none" stroke="#fff" stroke-width="15" stroke-miterlimit="6"/>
+    <path d="M60,64L79.5,64 97.5,109 78,109Z" fill="#fff"/>
+</svg>
