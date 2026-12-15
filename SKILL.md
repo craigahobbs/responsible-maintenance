@@ -14,7 +14,8 @@ https://craigahobbs.github.io/responsible-maintenance/
 
 1. **100% unit test coverage** - of all code, including build-time code. Branch coverage where available.
 2. **Minimize total dependencies** - direct and transitive. Zero runtime dependencies preferred; development
-   dependencies as close to zero as reasonably possible; the latest version of each one kept.
+   dependencies as close to zero as reasonably possible; each one kept at its latest settled version - the latest
+   released at least seven days ago.
 3. **Pedantic static analysis** - of all code, with warnings treated as errors.
 4. **Delete unused code** - all of it.
 
@@ -56,11 +57,19 @@ The user's instructions take precedence. If a request conflicts with an aspirati
 - Never add a dependency silently. Name it, justify it against the criteria above, and get the user's agreement.
 - Remove dependencies that are no longer used, or no longer pull their weight - and check whether removing one direct
   dependency lets its sub-dependencies go, too.
-- Use the latest version of every dependency. The latest version is the supported one - the one that gets security
-  and bug fixes.
-  - Add a new dependency at its latest release.
-  - When you change a project's dependencies, or prepare a release, check each one for a newer version, upgrade it, and
-    run the gate. With 100% coverage, the tests verify the upgrade.
+- Use the latest settled version of every dependency. The latest version is the supported one - the one that gets
+  security and bug fixes. A version is *settled* once it has been released for seven days: a release that is days old
+  is where a compromised package or a broken release is found, and most are found - and pulled, or fixed - within days.
+  - Add a new dependency at its latest settled release.
+  - When you change a project's dependencies, or prepare a release, check each one for a newer settled version, upgrade
+    it, and run the gate. With 100% coverage, the tests verify the upgrade.
+  - Check a version's release date before you move to it - the registry has it (for example, `npm view <package> time`,
+    or the package's PyPI release history). Don't move a pin or a version range to a release that isn't settled.
+  - Enforce the wait where the project installs, if its package manager can - npm's `min-release-age`, pip's
+    `--uploaded-prior-to` - because a version range installs the newest release it matches. With that set, a version
+    moved too early fails the install. Wait - don't turn the setting off to get past it.
+  - Two exceptions, each one named to the user: a release that fixes a vulnerability the project is exposed to, and
+    the packages the project's maintainer maintains. Exempt those packages by name; their own dependencies still wait.
   - Don't hold a dependency at an old version to avoid a break. Fix the break. If you can't in this change, tell the
     user which dependency is behind, and why.
 
@@ -174,7 +183,8 @@ project creation, set up:
 2. A pedantic static analyzer (linter and type checker) configured to **fail on any warning**.
 3. **A single command that runs both** - for example, `make commit` - and document it in the README.
 4. Zero runtime dependencies, unless the user approves a justified exception, and the fewest total development
-   dependencies that achieve 1 and 2 - each at its latest version.
+   dependencies that achieve 1 and 2 - each at its latest settled version, with the seven-day wait set in the build if
+   the package manager supports one.
 5. Agent instructions (for example, `CLAUDE.md` or `AGENTS.md`) stating that the project follows Responsible
    Maintenance, with the test and lint commands.
 6. The Responsible Maintenance badge in the README, once 1 through 5 are in place:
@@ -207,7 +217,8 @@ Then write the first code with its tests, and run the gate command before handin
 3. Static analysis reports zero warnings.
 4. No unused code or unused dependencies remain.
 5. Any new dependency was justified to, and approved by, the user - with its total dependency count - and every
-   dependency you touched is at its latest version.
+   dependency you touched is at its latest settled version - no version younger than seven days, but for a named
+   exception.
 6. For a meaningful change, the optimization and simplification loops ran until neither found anything - or you told
    the user that they haven't run.
 
