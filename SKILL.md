@@ -13,9 +13,9 @@ maintenance cost and maximize quality and development productivity. Full text:
 https://craigahobbs.github.io/responsible-maintenance/
 
 1. **100% unit test coverage** - of all code, including build-time code. Branch coverage where available.
-2. **Minimize total dependencies** - direct and transitive. Zero runtime dependencies preferred; development
-   dependencies as close to zero as reasonably possible; each one kept at its latest settled version - the latest
-   released at least seven days ago.
+2. **Minimize total dependencies** - direct and transitive, and the programs the build runs. Zero runtime dependencies
+   preferred; development dependencies as close to zero as reasonably possible; each one kept at its latest settled
+   version - the latest released at least seven days ago; and a build that runs on Linux, macOS, and Windows.
 3. **Pedantic static analysis** - of all code, with warnings treated as errors.
 4. **Delete unused code** - all of it.
 
@@ -44,6 +44,16 @@ The user's instructions take precedence. If a request conflicts with an aspirati
 - A project's dependencies are its *total* dependencies - every package it installs, direct and transitive. A
   sub-dependency carries most of the same risks as a direct one: it can break, be compromised, or be abandoned just the
   same. Judge a dependency by everything it installs, not by the one name you asked for.
+- The programs a build runs are dependencies, too - the worst kind: nothing pins their version, nothing installs them,
+  and build machines often lack them. A build step may use the language's runtime, what the build itself installs,
+  and the basic tools every development platform has - make, a POSIX shell and its core utilities, and git. Never
+  make a build depend on a web browser (headless Chrome, for example), an image or document converter, a package from
+  one platform's package manager (Homebrew, apt), or a command or option that only one operating system has (`open`,
+  `pbcopy`, BSD `sed -i ''`). Do that work in a small, tested script in the project's language, or use a package that
+  the build installs - justified like any other dependency.
+- Build on every platform. A project's build should run on Linux, macOS, and Windows (for example, with MSYS2). Write
+  build rules and scripts that work on all three - the machine you're on is not the only one that builds the project.
+  If a step can't be made portable, tell the user rather than leave a build that works only on yours.
 - Prefer the language's standard library, including its built-in test runner and coverage tools where they're adequate.
 - Before adding any dependency - runtime or development - confirm that it:
   - provides something non-trivial and important that the project can't inexpensively implement itself, and
@@ -215,7 +225,8 @@ Then write the first code with its tests, and run the gate command before handin
 1. The full test suite passes.
 2. Coverage is 100% (or, in a project that isn't there yet, no lower than before).
 3. Static analysis reports zero warnings.
-4. No unused code or unused dependencies remain.
+4. No unused code or unused dependencies remain, and no build step depends on a program the build doesn't install or on
+   one operating system.
 5. Any new dependency was justified to, and approved by, the user - with its total dependency count - and every
    dependency you touched is at its latest settled version - no version younger than seven days, but for a named
    exception.

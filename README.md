@@ -64,6 +64,13 @@ to the bottom of the tree. A sub-dependency carries most of the same risks as a 
 compromised, or be abandoned just the same - and you didn't choose it. A project with one direct dependency that
 installs fifty packages has fifty dependencies.
 
+*Total* dependencies also include the programs your build runs that your package manager doesn't install - a web
+browser to render an image, an image converter, a command that comes with only one operating system. These are the
+riskiest dependencies of all: nothing pins their version, nothing installs them, and the next machine to build your
+project - a build server, a new contributor's laptop, another operating system - may not have them. Build with your
+language's runtime, what your build installs, and the basic tools every platform has (make, a shell, and git), and
+aspire to build on every major platform - Linux, macOS, and Windows.
+
 Every dependency you add should:
 
 - **Provide something non-trivial and important to your project** - something you can't inexpensively implement
@@ -91,6 +98,8 @@ In practice:
 - Prefer your language's standard library - including its built-in test runner and coverage tools.
 - Before adding a dependency, estimate what it would cost to write the part you actually need. Often it's an afternoon.
 - Before adding a dependency, count what it installs - not just what you asked for.
+- Before a build step runs a program, ask whether a fresh machine, on every platform, has it. If not, do the work in a
+  small script of your own, with its tests - or install the program with your build, as you would any dependency.
 - Remove dependencies you no longer need, or no longer need enough.
 - Upgrade promptly and routinely - to the latest release that is seven days old. With 100% test coverage, a dependency
   upgrade is a small change that the tests verify - and the fewer dependencies you have, the less often you make it.
