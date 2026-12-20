@@ -16,6 +16,12 @@ They are *aspirations* because you never finish them. Each is a limit your proje
 The closer you get, the less time you spend fixing things that broke on their own, and the more time you spend building
 things that matter.
 
+**AI makes Responsible Maintenance automatic.** With the
+[Responsible Maintenance AI skill](#responsible-maintenance-and-ai), your AI coding agent practices all four aspirations
+on every change, in every project - consistently, and without being asked. It starts new projects at the limit, ratchets
+existing projects toward it, and finishes every change the way the aspirations require: fully tested, free of static
+analysis warnings, with no needless dependency and no unused code left behind. [Install the skill](#using-the-skill).
+
 
 ## Posters
 
@@ -31,7 +37,7 @@ postersIndex()
 
 ## Links
 
-- [Responsible Maintenance AI skill (SKILL.md)](SKILL.md)
+- [Responsible Maintenance AI skill (SKILL.md)](SKILL.md) - [install it](#using-the-skill)
 - [Responsible Maintenance badge](#badge)
 - [python-build](https://github.com/craigahobbs/python-build#readme) and
   [javascript-build](https://github.com/craigahobbs/javascript-build#readme) - build systems that are
@@ -224,13 +230,31 @@ work of preparing a release are carried out in that language.
 
 AI coding agents are excellent at writing thorough and complete unit tests. Work that once made 100% coverage seem
 expensive - enumerating cases, building fixtures, mocking I/O - is now fast and inexpensive. AI agents are also good at
-implementing small, focused functionality yourself instead of adding a dependency, at fixing static analysis warnings,
-and at finding and deleting unused code. In short, AI makes Responsible Maintenance cheaper than ever to practice.
+implementing small, focused functionality instead of adding a dependency, at fixing static analysis warnings, and at
+finding and deleting unused code. In short, AI makes Responsible Maintenance cheaper than ever to practice.
 
 But left to their defaults, AI agents tend to add dependencies freely, write tests only for the happy path, and leave
-unused code behind. The [Responsible Maintenance skill (SKILL.md)](SKILL.md) instructs AI agents to prioritize
-Responsible Maintenance in project creation and ongoing development - and, after any meaningful change, to run the
-[optimization and simplification loops](#change-with-confidence).
+unused code behind. The [Responsible Maintenance skill (SKILL.md)](SKILL.md) changes their defaults. With it:
+
+- **New projects start at the limit.** The agent sets up a 100% coverage requirement, a pedantic linter that fails the
+  build, and one command that runs both - then writes the first code, with its tests.
+- **Existing projects ratchet toward it.** The agent never makes things worse, and it leaves the code it touches better
+  covered and cleaner than it found it.
+- **Every change ships with its tests.** The agent runs the full test suite and static analysis before it calls a
+  change done.
+- **Every dependency is justified.** The agent never adds one silently - it names it, counts everything it installs,
+  and gets your agreement - and it keeps each one at its latest settled version.
+- **Unused code is deleted.** That includes the code a change leaves unused.
+- **Meaningful changes are optimized, then simplified.** The agent runs the
+  [optimization and simplification loops](#change-with-confidence) until neither finds anything worth keeping.
+- **The results are reported honestly.** The agent states the commands it ran and what they reported, and never claims
+  a gate passed that it didn't run.
+
+That consistency is the point. By hand, Responsible Maintenance takes discipline - the tests, the lint fixes, the
+dependency decisions, and the cleanup, on every change, in every project, under every deadline. An agent with the skill
+does all of it, every time, without being reminded - and the build, which fails below 100% coverage and on any warning,
+holds it to that. Responsible Maintenance stops being something you have to remember, and becomes the way your code gets
+written.
 
 
 ### Using the Skill
@@ -289,5 +313,6 @@ you find it. Remove it if that stops being so.
 
 This site follows its own advice. It is a [MarkdownUp](https://craigahobbs.github.io/markdown-up/) application with
 no build step. Its posters are written in [BareScript](https://craigahobbs.github.io/bare-script/) with 100% unit test
-coverage - including the BareScript code blocks in this document - and every script is statically analyzed. It has one
-development dependency, [bare-script](https://pypi.org/project/bare-script/), for its tests and static analysis.
+coverage - including the BareScript code blocks in this document - and every script is statically analyzed. Its build
+installs two packages in total: [bare-script](https://pypi.org/project/bare-script/), for its tests and static analysis,
+and bare-script's one dependency, [urllib3](https://pypi.org/project/urllib3/).

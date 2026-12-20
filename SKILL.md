@@ -209,8 +209,8 @@ Then write the first code with its tests, and run the gate command before handin
 ## Working on an Existing Project
 
 - Find and use the project's existing test, coverage, and lint commands.
-- If the project's build has its own skill (for example, [python-build] or [javascript-build]), read it and use its
-  commands and procedures.
+- If the project's build has its own skill (for example, [python-build], [javascript-build], or [BareScript]), read it
+  and use its commands and procedures.
 - Never make things worse: no coverage decrease, no new warnings, no new unnecessary dependencies, no new unused code.
 - Ratchet toward the limit. Leave the code you touch better covered and cleaner than you found it. If the project falls
   short of an aspiration, mention the gap to the user and suggest the next step, such as raising the coverage

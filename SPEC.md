@@ -1,7 +1,7 @@
-# Responsible Maintenacne
+# Responsible Maintenance
 
 This is the Responsible Maintenance website. Responsible Maintenance is a set of software development project
-aspirations which, when ahered to in their limit, help you minimize software maintenance costs, and also maximize your
+aspirations which, when adhered to in their limit, help you minimize software maintenance costs, and also maximize your
 software quality, and maximize your development productivity.
 
 The site is to be published on github pages off of the main branch. Use a markdown-up html stub index.html. The
@@ -28,7 +28,7 @@ The aspirations of Responsible Maintenance are as follows:
 
 The README.md can have markdown-script code blocks - for example for creating printable posters.
 
-Write the Responsible Mainentance README.md file. If there is BareScript code in README.md, be sure to test it. Use
+Write the Responsible Maintenance README.md file. If there is BareScript code in README.md, be sure to test it. Use
 python-build's Makefile.tool.
 
 

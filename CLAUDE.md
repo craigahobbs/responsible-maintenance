@@ -25,7 +25,8 @@ python-build skill before running tests, lint, or changing the Makefile:
 
 Local Makefile:
 
-- `TESTS_REQUIRE` - `bare-script` (provides the `bare` CLI) - the only development dependency
+- `TESTS_REQUIRE` - `bare-script` (provides the `bare` CLI) - the only direct development dependency (it installs one
+  more, `urllib3`)
 - `test` - `bare -d -m test/runTests.bare` (`TEST=` is an exact BareScript test name)
 - `lint` - `bare -x` on `*.bare` and `test/test*.bare`; `bare -s` on `test/runTests.bare`
 - `run` - serves the site at http://127.0.0.1:8000/ with Python's `http.server`
