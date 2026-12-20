@@ -51,13 +51,13 @@ function testPostersIndexCalls():
         name = objectGet(poster, 'name')
         arrayPush(links, { \
             'html': 'a', \
-            'attr': {'href': "#url=posters.md&var.vPoster='" + name + "'"}, \
+            'attr': {'href': "#url=posters.md&var.vPoster='" + name + "'", 'style': 'flex: 0 1 10em; min-width: 0;'}, \
             'elem': postersElements(poster, postersStyleThumbnail) \
         })
     endfor
     return [ \
         ['elementModelRender', [ \
-            {'html': 'p', 'attr': {'style': 'display: flex; flex-wrap: wrap; gap: 1em;'}, 'elem': links} \
+            {'html': 'p', 'attr': {'style': 'display: flex; gap: 1em;'}, 'elem': links} \
         ]] \
     ]
 endfunction

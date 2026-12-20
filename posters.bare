@@ -83,7 +83,7 @@ postersData = [ \
 
 # The poster SVG styles
 postersStylePoster = 'display: block; width: 100%; max-width: 8.5in; height: auto; max-height: calc(100vh - 3em);'
-postersStyleThumbnail = 'display: block; width: 10em; height: auto; border: 1px solid #d0d7de;'
+postersStyleThumbnail = 'display: block; box-sizing: border-box; width: 100%; height: auto; border: 1px solid #d0d7de;'
 
 
 # The posters page's main entry point
@@ -107,14 +107,19 @@ function postersMain():
 endfunction
 
 
-# Render the posters index - each poster's thumbnail links to its printable poster page
+# Render the posters index - each poster's thumbnail links to its printable poster page. The thumbnails are one row
+# at any width - up to 10em wide, shrinking to fit a narrow (phone) screen.
 function postersIndex():
     links = []
     for poster in postersData:
         url = argsURL(postersArguments, {'poster': objectGet(poster, 'name')}, true, null, 'posters.md')
-        arrayPush(links, {'html': 'a', 'attr': {'href': url}, 'elem': postersElements(poster, postersStyleThumbnail)})
+        arrayPush(links, { \
+            'html': 'a', \
+            'attr': {'href': url, 'style': 'flex: 0 1 10em; min-width: 0;'}, \
+            'elem': postersElements(poster, postersStyleThumbnail) \
+        })
     endfor
-    elementModelRender({'html': 'p', 'attr': {'style': 'display: flex; flex-wrap: wrap; gap: 1em;'}, 'elem': links})
+    elementModelRender({'html': 'p', 'attr': {'style': 'display: flex; gap: 1em;'}, 'elem': links})
 endfunction
 
 

@@ -17,10 +17,21 @@ The closer you get, the less time you spend fixing things that broke on their ow
 things that matter.
 
 
+## Posters
+
+Remind your team - and yourself. Click a poster to open its printable page, then print it from your browser (US Letter,
+portrait). Each poster's QR code links back here.
+
+~~~ markdown-script
+include 'posters.bare'
+
+postersIndex()
+~~~
+
+
 ## Links
 
 - [Responsible Maintenance AI skill (SKILL.md)](SKILL.md)
-- [Responsible Maintenance posters](#url=posters.md)
 - [Responsible Maintenance badge](#badge)
 - [python-build](https://github.com/craigahobbs/python-build#readme) and
   [javascript-build](https://github.com/craigahobbs/javascript-build#readme) - build systems that are
@@ -272,18 +283,6 @@ Is your project Responsibly Maintained? Say so. Add the badge to your project's 
 The badge is a claim, so keep it true. Display it when your project's build fails below 100% unit test coverage and
 fails on any static analysis warning, your total dependencies are minimal and current, and you delete unused code as
 you find it. Remove it if that stops being so.
-
-
-## Posters
-
-Remind your team - and yourself. Click a poster to open its printable page, then print it from your browser (US Letter,
-portrait). Each poster's QR code links back here.
-
-~~~ markdown-script
-include 'posters.bare'
-
-postersIndex()
-~~~
 
 
 ## This Site
