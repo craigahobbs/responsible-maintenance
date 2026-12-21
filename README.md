@@ -99,12 +99,6 @@ Every dependency you add should:
 receives security and bug fixes. Staying behind doesn't avoid the cost of upgrading - it defers it, compounds it, and
 leaves you exposed in the meantime.
 
-**Let a new release settle before you take it.** A release that is hours old has been used by no one but its author,
-and it is where a compromised package or a broken release is found. Most are found - and pulled, or fixed - within days.
-So the latest version is the latest one that has been released for seven days. Wait that long before you upgrade to a
-release, and have your build refuse anything newer, so that a fresh install can't pick one up for you. There are two
-exceptions: a release that fixes a vulnerability you are exposed to, and the packages you maintain yourself.
-
 Why: A dependency can break you - at runtime, and in development. A new release changes behavior, a transitive
 dependency is compromised, a build plugin stops working with the new language version, or the project is abandoned.
 Each of these costs you time that you didn't plan to spend, fixing code you didn't write. The way to avoid that wasted
@@ -118,10 +112,10 @@ In practice:
 - Before a build step runs a program, ask whether a fresh machine, on every platform, has it. If not, do the work in a
   small script of your own, with its tests - or install the program with your build, as you would any dependency.
 - Remove dependencies you no longer need, or no longer need enough.
-- Upgrade promptly and routinely - to the latest release that is seven days old. With 100% test coverage, a dependency
-  upgrade is a small change that the tests verify - and the fewer dependencies you have, the less often you make it.
-- Set the wait where your package manager installs - npm's `min-release-age`, pip's `--uploaded-prior-to` - not only
-  where you choose versions. A version range installs the newest release it matches.
+- Upgrade promptly and routinely. With 100% test coverage, a dependency upgrade is a small change that the tests
+  verify - and the fewer dependencies you have, the less often you make it.
+- Let your version ranges decide what is installed. A range such as `~1.2` takes each new patch release as it comes
+  out; a new release series is an upgrade you choose to make.
 
 
 ### Pedantic Static Analysis
@@ -210,9 +204,8 @@ deleted. Eventually, you reach the limit.
 ## Responsible by Default
 
 It is easiest to start at the limit when your build system starts there. These are Responsible by default - a new
-project fails its build below 100% unit test coverage and on any static analysis warning, from its first commit, and
-installs no release that is less than seven days old - and each has a Creator that generates a new project from your
-specification:
+project fails its build below 100% unit test coverage and on any static analysis warning, from its first commit - and
+each has a Creator that generates a new project from your specification:
 
 - [python-build](https://github.com/craigahobbs/python-build#readme) - a build system for Python packages. Create a
   project with [the python-build Creator](https://craigahobbs.github.io/python-build/creator/).
@@ -243,7 +236,7 @@ unused code behind. The [Responsible Maintenance skill (SKILL.md)](SKILL.md) cha
 - **Every change ships with its tests.** The agent runs the full test suite and static analysis before it calls a
   change done.
 - **Every dependency is justified.** The agent never adds one silently - it names it, counts everything it installs,
-  and gets your agreement - and it keeps each one at its latest settled version.
+  and gets your agreement - and it keeps each one at its latest version.
 - **Unused code is deleted.** That includes the code a change leaves unused.
 - **Meaningful changes are optimized, then simplified.** The agent runs the
   [optimization and simplification loops](#change-with-confidence) until neither finds anything worth keeping.
