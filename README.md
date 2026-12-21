@@ -116,6 +116,9 @@ In practice:
   verify - and the fewer dependencies you have, the less often you make it.
 - Let your version ranges decide what is installed. A range such as `~1.2` takes each new patch release as it comes
   out; a new release series is an upgrade you choose to make.
+- Upgrade to the latest stable release - a final release that has had time to settle. How long a new release series
+  takes to settle differs from one dependency to the next, so judge each by its own record, not a fixed number of
+  days.
 
 
 ### Pedantic Static Analysis
@@ -236,7 +239,7 @@ unused code behind. The [Responsible Maintenance skill (SKILL.md)](SKILL.md) cha
 - **Every change ships with its tests.** The agent runs the full test suite and static analysis before it calls a
   change done.
 - **Every dependency is justified.** The agent never adds one silently - it names it, counts everything it installs,
-  and gets your agreement - and it keeps each one at its latest version.
+  and gets your agreement - and it keeps each one at its latest stable version.
 - **Unused code is deleted.** That includes the code a change leaves unused.
 - **Meaningful changes are optimized, then simplified.** The agent runs the
   [optimization and simplification loops](#change-with-confidence) until neither finds anything worth keeping.

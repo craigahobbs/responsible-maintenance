@@ -14,8 +14,8 @@ https://craigahobbs.github.io/responsible-maintenance/
 
 1. **100% unit test coverage** - of all code, including build-time code. Branch coverage where available.
 2. **Minimize total dependencies** - direct and transitive, and the programs the build runs. Zero runtime dependencies
-   preferred; development dependencies as close to zero as reasonably possible; the latest version of each one kept;
-   and a build that runs on Linux, macOS, and Windows.
+   preferred; development dependencies as close to zero as reasonably possible; the latest stable version of each one
+   kept; and a build that runs on Linux, macOS, and Windows.
 3. **Pedantic static analysis** - of all code, with warnings treated as errors.
 4. **Delete unused code** - all of it.
 
@@ -69,12 +69,17 @@ The user's instructions take precedence. If a request conflicts with an aspirati
   dependency lets its sub-dependencies go, too.
 - Use the latest version of every dependency. The latest version is the supported one - the one that gets security
   and bug fixes.
-  - Add a new dependency at its latest release.
+  - Add a new dependency at its latest stable release.
   - When you change a project's dependencies, or prepare a release, check each one for a newer version, upgrade it, and
     run the gate. With 100% coverage, the tests verify the upgrade.
   - The version ranges decide what is installed - add nothing to the build that changes what they install, such as a
     minimum release age. A range such as `~1.2` or `1.2.*` takes each new patch release as it comes out; moving to a
     new release series is an upgrade you make, as above.
+  - Upgrade to the latest stable release, considering that dependency's stability: a final release, not a
+    pre-release, that has had time to settle. How long a new release series takes to settle differs from one
+    dependency to the next, so judge each by its own record - how its recent release series fared, and whether their
+    first releases needed quick fixes - not by a fixed number of days. If a new release series is too new to take,
+    keep the previous one for now and tell the user which dependency waits, and why.
   - Don't hold a dependency at an old version to avoid a break. Fix the break. If you can't in this change, tell the
     user which dependency is behind, and why.
 
@@ -188,7 +193,7 @@ project creation, set up:
 2. A pedantic static analyzer (linter and type checker) configured to **fail on any warning**.
 3. **A single command that runs both** - for example, `make commit` - and document it in the README.
 4. Zero runtime dependencies, unless the user approves a justified exception, and the fewest total development
-   dependencies that achieve 1 and 2 - each at its latest version.
+   dependencies that achieve 1 and 2 - each at its latest stable version.
 5. Agent instructions (for example, `CLAUDE.md` or `AGENTS.md`) stating that the project follows Responsible
    Maintenance, with the test and lint commands.
 6. The Responsible Maintenance badge in the README, once 1 through 5 are in place:
@@ -222,7 +227,7 @@ Then write the first code with its tests, and run the gate command before handin
 4. No unused code or unused dependencies remain, and no build step depends on a program the build doesn't install or on
    one operating system.
 5. Any new dependency was justified to, and approved by, the user - with its total dependency count - and every
-   dependency you touched is at its latest version.
+   dependency you touched is at its latest stable version.
 6. For a meaningful change, the optimization and simplification loops ran until neither found anything - or you told
    the user that they haven't run.
 
