@@ -31,11 +31,16 @@ The user's instructions take precedence. If a request conflicts with an aspirati
 - Test to cover all important and reasonably possible cases - the happy path, edge cases, boundary values, error and
   failure paths, and invalid input - not merely to execute every line. Coverage is the floor, not the goal.
 - Test build-time code too: code generators, build and release scripts, and tooling.
+- Know what the coverage tool measures. Most measure only the folders they're given, or only the files that the tests
+  load, and a file that isn't measured isn't in the report - so the build passes at 100% with code that nothing tests.
+  Confirm that the report lists every source file. When you add code in a folder that isn't measured, add the folder
+  to the coverage configuration in the same change.
 - Use branch coverage if the language's tooling supports it.
 - Assert on specific results. A test that runs code without checking what it did is not a test.
 - Mock only the boundaries - network, filesystem, clock, randomness - so tests are fast and deterministic.
 - Never lower a coverage threshold, add coverage exclusions, or skip and delete failing tests to make a build pass. If
-  code is hard to test, refactor it so it isn't, or delete it if it's unused.
+  code is hard to test, refactor it so it isn't, or delete it if it's unused. The only files to leave out of coverage
+  are generated or copied-in ones, with a comment that says why.
 - Run the full test suite with coverage before declaring a change complete, and fix any coverage gap you created.
 
 
@@ -86,7 +91,9 @@ The user's instructions take precedence. If a request conflicts with an aspirati
 
 ## 3. Pedantic Static Analysis
 
-- Lint and, where available, type-check all code: application, tests, and build scripts.
+- Lint and, where available, type-check all code: application, tests, and build scripts, whatever folder it's in.
+- Know what the analyzer checks. It reports nothing about a folder it isn't given. When you add code in a folder that
+  isn't analyzed, add the folder to the analyzer's configuration in the same change.
 - Use strict settings. Enable rules; don't disable them to quiet existing code.
 - Treat warnings as errors - leave zero warnings behind.
 - Fix the code, not the analyzer. Suppress a warning only when it is a genuine false positive - on the one line, with a
@@ -189,8 +196,9 @@ applications, [the BareScript Creator] - a web form that generates a complete ne
 the user's specification. When the user wants a new project of one of those kinds, point them to its Creator. On
 project creation, set up:
 
-1. A unit test runner with coverage measurement, configured to **fail below 100%** (branch coverage if available).
-2. A pedantic static analyzer (linter and type checker) configured to **fail on any warning**.
+1. A unit test runner with coverage measurement of every folder that has code, configured to **fail below 100%** (branch
+   coverage if available).
+2. A pedantic static analyzer (linter and type checker) of the same folders, configured to **fail on any warning**.
 3. **A single command that runs both** - for example, `make commit` - and document it in the README.
 4. Zero runtime dependencies, unless the user approves a justified exception, and the fewest total development
    dependencies that achieve 1 and 2 - each at its latest stable version.
@@ -210,6 +218,8 @@ Then write the first code with its tests, and run the gate command before handin
 - Find and use the project's existing test, coverage, and lint commands.
 - If the project's build has its own skill (for example, [python-build], [javascript-build], or [BareScript]), read it
   and use its commands and procedures.
+- Check what those commands check. A folder of code that isn't measured for coverage, or isn't analyzed, is a gap, even
+  if the project's documentation says that it isn't checked.
 - Never make things worse: no coverage decrease, no new warnings, no new unnecessary dependencies, no new unused code.
 - Ratchet toward the limit. Leave the code you touch better covered and cleaner than you found it. If the project falls
   short of an aspiration, mention the gap to the user and suggest the next step, such as raising the coverage
@@ -222,8 +232,9 @@ Then write the first code with its tests, and run the gate command before handin
 ## Before Declaring a Change Done
 
 1. The full test suite passes.
-2. Coverage is 100% (or, in a project that isn't there yet, no lower than before).
-3. Static analysis reports zero warnings.
+2. Coverage is 100% (or, in a project that isn't there yet, no lower than before), and it measures all of the code you
+   added.
+3. Static analysis reports zero warnings, and it checks all of the code you added.
 4. No unused code or unused dependencies remain, and no build step depends on a program the build doesn't install or on
    one operating system.
 5. Any new dependency was justified to, and approved by, the user - with its total dependency count - and every

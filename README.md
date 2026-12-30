@@ -62,8 +62,11 @@ build code fails at the worst time: when you need to ship.
 In practice:
 
 - Fail the build when coverage drops below 100%. A coverage drop is a failing build, not a warning.
+- Know what your coverage tool measures. Code in a folder it isn't given, or in a file that no test loads, may not be in
+  its report at all - and the build passes at 100% without it.
 - Every change ships with the tests that cover it. New code without new tests is unfinished.
-- Don't exclude code from coverage to make the number. Test it, or delete it.
+- Don't exclude code from coverage to make the number. Test it, or delete it. Leave out only files that are generated or
+  copied in, and say why.
 - Keep tests fast and deterministic, so they are run on every change.
 
 Why: Tests are how you change code without fear. With 100% coverage, a refactor, a dependency upgrade, or a new
@@ -132,6 +135,7 @@ analyze *all* code: application code, test code, and build code.
 In practice:
 
 - Run the linter (and type checker, if your language has one) as part of the same command that runs the tests.
+- Give the linter every folder that has code. It reports nothing about a folder it doesn't check.
 - Treat warnings as errors. A warning that's allowed to persist teaches everyone to ignore warnings.
 - When you must suppress a warning, suppress it on the one line, with a comment saying why.
 
